@@ -37,9 +37,10 @@ def suggest_indexes(conn, sql):
         return []
     table = match.group(1)
     existing = set()
-    for row in conn.execute(f'PRAGMA index_list("{table}")'):
-        idx_name = row[1]
-        for info in conn.execute(f'PRAGMA index_info("{idx_name}")'):
+    safe_table = str(table).replace('"', '""')
+    for row in conn.execute(f'PRAGMA index_list("{safe_table}")'):
+        safe_idx = str(row[1]).replace('"', '""')
+        for info in conn.execute(f'PRAGMA index_info("{safe_idx}")'):
             existing.add(info[2])
     where_match = re.search(r"\bWHERE\b(.+?)(?:\bORDER BY\b|\bGROUP BY\b|$)", sql, re.I | re.S)
     candidates = []
